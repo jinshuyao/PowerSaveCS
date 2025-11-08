@@ -18,7 +18,7 @@ namespace PowerSaveCS
         private bool moniting = false;
         private int noInputTimes = 0;
 
-        private readonly int maxNoInputSeconds = 20; // 5分钟
+        private readonly int maxNoInputSeconds = 5 * 60; // 5分钟
         private readonly int singleLoopSeconds = 1;
 
         public Form1()
@@ -43,18 +43,23 @@ namespace PowerSaveCS
             bool gp = _inputMonitor.HasGamepadInputWithin(window);
 
             // 这里把结果显示到窗口标题，实际请更新到你自己的 UI 控件
-            this.Text = $"KB:{kb}asdasdasd MS:{ms} GP:{gp} (LastKB:{_inputMonitor.LastKeyboardInputUtc:HH:mm:ss.fff})";
+            this.Text = $"KB:{kb} MS:{ms} GP:{gp} (LastKB:{_inputMonitor.LastKeyboardInputUtc:HH:mm:ss.fff})";
 
             if (kb || ms || gp)
             {
                 noInputTimes = 0;
-                return;
+                //return;
             }
 
             noInputTimes = noInputTimes + singleLoopSeconds;
 
             string log = string.Format("{0:HH:mm:ss.fff} 连续[{1}]秒没有输入, 距离休眠还有[{2}]秒",
                System.DateTime.Now, noInputTimes, maxNoInputSeconds - noInputTimes);
+
+            if (this.textBox1.Lines.Length > 1000)
+            {
+                this.textBox1.Lines = this.textBox1.Lines.Skip(this.textBox1.Lines.Length - 800).ToArray();
+            }
 
             this.textBox1.AppendText(log + Environment.NewLine);
 
